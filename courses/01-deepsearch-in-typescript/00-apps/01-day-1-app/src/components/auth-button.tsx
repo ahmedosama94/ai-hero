@@ -4,6 +4,7 @@ import { signIn, signOut } from "next-auth/react";
 import { siDiscord } from "simple-icons/icons";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
 interface AuthButtonProps {
   isAuthenticated: boolean;
@@ -12,6 +13,15 @@ interface AuthButtonProps {
 
 export function AuthButton({ isAuthenticated, userImage }: AuthButtonProps) {
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    return null;
+  }
 
   return isAuthenticated ? (
     <div className="hover:bg-gray-750 flex items-center gap-2 rounded-lg bg-gray-800 p-2 text-gray-300">

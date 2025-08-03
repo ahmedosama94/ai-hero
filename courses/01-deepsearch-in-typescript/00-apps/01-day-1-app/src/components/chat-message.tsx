@@ -1,7 +1,8 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import type { Message } from 'ai'
 
 interface ChatMessageProps {
-  text: string;
+  parts: NonNullable<Message['parts']>;
   role: string;
   userName: string;
 }
@@ -38,7 +39,7 @@ const Markdown = ({ children }: { children: string }) => {
   return <ReactMarkdown components={components}>{children}</ReactMarkdown>;
 };
 
-export const ChatMessage = ({ text, role, userName }: ChatMessageProps) => {
+export const ChatMessage = ({ parts, role, userName }: ChatMessageProps) => {
   const isAI = role === "assistant";
 
   return (
@@ -52,9 +53,19 @@ export const ChatMessage = ({ text, role, userName }: ChatMessageProps) => {
           {isAI ? "AI" : userName}
         </p>
 
-        <div className="prose prose-invert max-w-none">
-          <Markdown>{text}</Markdown>
-        </div>
+        {parts.map((part, index) => (
+          part.type === 'text' ? (
+            <div key={index} className="prose prose-invert max-w-none">
+              <Markdown>{part.text}</Markdown>
+            </div>
+          ) : part.type === 'tool-invocation' ? (
+            <div key={index} className="prose prose-invert max-w-none">
+              <p>Invoking tool</p>
+              <p>{JSON.stringify(part.toolInvocation)}</p>
+            </div>
+          ) : null
+        ))}
+
       </div>
     </div>
   );

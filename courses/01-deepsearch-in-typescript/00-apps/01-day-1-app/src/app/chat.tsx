@@ -2,9 +2,13 @@
 
 import { ChatMessage } from "~/components/chat-message";
 import { SignInModal } from "~/components/sign-in-modal";
+import { useEffect, useState } from "react";
+import { useChat } from '@ai-sdk/react';
+import { Square } from "lucide-react";
 
 interface ChatProps {
   userName: string;
+  isAuthenticated: boolean;
 }
 
 const messages = [
@@ -15,10 +19,29 @@ const messages = [
   },
 ];
 
-export const ChatPage = ({ userName }: ChatProps) => {
+export const ChatPage = ({ userName, _isAuthenticated }: ChatProps) => {
+  const [isClient, setIsClient] = useState(false);
+
+  const {
+    messages,
+    input,
+    handleInputChange,
+    handleSubmit,
+    isLoading,
+  } = useChat();
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    handleSubmit();
   };
+
+  const handleStop = () => {};
+
+  if (!isClient) return null;
 
   return (
     <>
@@ -32,7 +55,7 @@ export const ChatPage = ({ userName }: ChatProps) => {
             return (
               <ChatMessage
                 key={index}
-                text={message.content}
+                parts={message.parts}
                 role={message.role}
                 userName={userName}
               />
@@ -47,8 +70,9 @@ export const ChatPage = ({ userName }: ChatProps) => {
           >
             <div className="flex gap-2">
               <input
-                // value={input}
-                // onChange={handleInputChange}
+                disabled={false}
+                value={input}
+                onChange={handleInputChange}
                 placeholder="Say something..."
                 autoFocus
                 aria-label="Chat input"
@@ -56,11 +80,11 @@ export const ChatPage = ({ userName }: ChatProps) => {
               />
               <button
                 type="button"
-                // onClick={isLoading ? handleStop : handleFormSubmit}
+                onClick={isLoading ? handleStop : handleFormSubmit}
                 disabled={false}
                 className="rounded bg-gray-700 px-4 py-2 text-white hover:bg-gray-600 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50 disabled:hover:bg-gray-700"
               >
-                {/* {isLoading ? <Square className="size-4" /> : "Send"} */}
+                {isLoading ? <Square className="size-4" /> : "Send"}
               </button>
             </div>
           </form>

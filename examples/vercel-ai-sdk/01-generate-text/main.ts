@@ -1,7 +1,7 @@
-import { anthropic } from "@ai-sdk/anthropic";
+import { google } from "@ai-sdk/google";
 import { generateText } from "ai";
 
-const model = anthropic("claude-3-5-haiku-latest");
+const model = google("gemini-2.5-pro");
 
 export const answerMyQuestion = async (
   prompt: string,
